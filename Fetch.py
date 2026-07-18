@@ -2,8 +2,10 @@
 # 2. Prases JSON #
 # 3. Loop Postings #
 # 4. Prints Desired Listings #
+# 5. Saves Job/Internship listings in a SQL Database #
 
 import requests
+import sqlite3
 
 job_listdict = []
 lever = ['palantir', 'quantco-']
@@ -63,6 +65,15 @@ def normalize_greenhouse(company):
         dictionary['company'] = job['company_name']
         job_listdict.append(dictionary)
 
+def save_to_db(connection, cursor, dictionary):
+    try:
+        cursor.execute('INSERT INTO jobs (title, location, commitment, url, source, company) VALUES (?, ?, ?, ?, ?, ?)',
+                   (dictionary['title'], dictionary['location'], dictionary['commitment'], dictionary['url'], dictionary['source'], dictionary['company']))
+    except sqlite3.IntegrityError:
+        pass
+
+    connection.commit()
+
 
 for i in lever:
     normalize_lever(i)
@@ -71,3 +82,23 @@ for i in greenhouse:
     normalize_greenhouse(i)
 
 listings(job_listdict)
+
+connection = sqlite3.connect('jobs.db')
+cursor = connection.cursor()
+
+cursor.execute('''
+    CREATE TABLE IF NOT EXISTS jobs (
+            id INTEGER PRIMARY KEY,
+            title TEXT,
+            location TEXT,
+            commitment TEXT,
+            url TEXT UNIQUE,
+            source TEXT,
+            company TEXT
+    )
+''')
+
+for job in job_listdict:
+    save_to_db(connection, cursor, job)
+connection.close()
+
