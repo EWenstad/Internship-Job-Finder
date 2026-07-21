@@ -6,17 +6,21 @@
 
 import requests
 import sqlite3
+import json
+
+with open('config.json') as file:    # Opens the file so Python can read it #
+    config = json.load(file)         # Takes the open file parses it to a python dictionary #
 
 job_listdict = []
-lever = ['palantir', 'quantco-']
-greenhouse = ['astranis']
+lever = config["companies"]["lever"]
+greenhouse = config["companies"]["greenhouse"]
 
 
 def listings(data):
-    keywords = []
-    locations = []
-    commitment = ['internship']
-    title_check = ['intern', 'internship']
+    keywords = config["keywords"]
+    locations = config["locations"]
+    commitment = config["commitment"]
+    title_check = config["title_check"]
     prints = 0
 
     for position in data:
@@ -101,4 +105,5 @@ cursor.execute('''
 for job in job_listdict:
     save_to_db(connection, cursor, job)
 connection.close()
+
 

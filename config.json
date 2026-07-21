@@ -1,0 +1,11 @@
+{
+    "companies": {
+        "lever": ["palantir", "quantco-"],
+        "greenhouse": ["astranis", "fiveringsllc"]
+    },
+
+    "keywords": [],
+    "locations": [],
+    "commitment": ["internship"],
+    "title_check": ["intern", "internship"]
+}
