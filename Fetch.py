@@ -14,6 +14,7 @@ with open('config.json') as file:    # Opens the file so Python can read it #
 job_listdict = []
 lever = config["companies"]["lever"]
 greenhouse = config["companies"]["greenhouse"]
+new = []
 
 
 def listings(data):
@@ -43,6 +44,7 @@ def listings(data):
 
     if prints == 0:
         print('No listings with the desired citeria.')
+    return prints
 
 
 def normalize_lever(company):
@@ -73,10 +75,10 @@ def save_to_db(connection, cursor, dictionary):
     try:
         cursor.execute('INSERT INTO jobs (title, location, commitment, url, source, company) VALUES (?, ?, ?, ?, ?, ?)',
                    (dictionary['title'], dictionary['location'], dictionary['commitment'], dictionary['url'], dictionary['source'], dictionary['company']))
+        return True
     except sqlite3.IntegrityError:
-        pass
+        return False
 
-    connection.commit()
 
 
 for i in lever:
@@ -103,7 +105,10 @@ cursor.execute('''
 ''')
 
 for job in job_listdict:
-    save_to_db(connection, cursor, job)
+    if save_to_db(connection, cursor, job):
+        new.append(job)
+connection.commit()
 connection.close()
 
-
+num = listings(new)
+print(f"{num} new listings since last time.")
