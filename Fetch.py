@@ -22,7 +22,7 @@ def listings(data):
     locations = config["locations"]
     commitment = config["commitment"]
     title_check = config["title_check"]
-    prints = 0
+    matches = []
 
     for position in data:
         keyword_ok = not keywords or any(word in position['title'].lower() for word in keywords) # Checks if a list of keywords exists and if the desired title is in that list #
@@ -33,18 +33,19 @@ def listings(data):
 
         if intern_ok:
             if location_ok and keyword_ok:
-                print(position['company'])
-                print(position['title'])
-                print(position['location'])
-                print(position['url'])
-                print()
-                prints += 1
+                temp = {}
+                temp['company'] = position['company']
+                temp['title'] = position['title']
+                temp['location'] = position['location']
+                temp['url'] = position['url']
+                temp['commitment'] = position['commitment']
+                matches.append(temp)
         else:
             continue
 
-    if prints == 0:
-        print('No listings with the desired citeria.')
-    return prints
+    """if len(matches) == 0:
+        print('No listings with the desired citeria.')"""
+    return matches
 
 
 def normalize_lever(company):
@@ -80,35 +81,38 @@ def save_to_db(connection, cursor, dictionary):
         return False
 
 
+if __name__ == '__main__':
+    for i in lever:
+        normalize_lever(i)
 
-for i in lever:
-    normalize_lever(i)
+    for i in greenhouse:
+        normalize_greenhouse(i)
 
-for i in greenhouse:
-    normalize_greenhouse(i)
+    listings(job_listdict)
 
-listings(job_listdict)
+    connection = sqlite3.connect('jobs.db')
+    cursor = connection.cursor()
 
-connection = sqlite3.connect('jobs.db')
-cursor = connection.cursor()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS jobs (
+                id INTEGER PRIMARY KEY,
+                title TEXT,
+                location TEXT,
+                commitment TEXT,
+                url TEXT UNIQUE,
+                source TEXT,
+                company TEXT
+        )
+    ''')
 
-cursor.execute('''
-    CREATE TABLE IF NOT EXISTS jobs (
-            id INTEGER PRIMARY KEY,
-            title TEXT,
-            location TEXT,
-            commitment TEXT,
-            url TEXT UNIQUE,
-            source TEXT,
-            company TEXT
-    )
-''')
+    for job in job_listdict:
+        if save_to_db(connection, cursor, job):
+            new.append(job)
+    connection.commit()
+    connection.close()
 
-for job in job_listdict:
-    if save_to_db(connection, cursor, job):
-        new.append(job)
-connection.commit()
-connection.close()
+    num = listings(new)
+    print(f"{len(num)} new listings since last time.")
 
-num = listings(new)
-print(f"{num} new listings since last time.")
+
+
