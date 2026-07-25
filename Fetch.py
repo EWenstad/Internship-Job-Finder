@@ -66,7 +66,7 @@ def normalize_greenhouse(company):
         dictionary = {}
         dictionary['title'] = job['title']
         dictionary['location'] = job['location']['name']
-        dictionary['commitment'] = 'unknown'
+        dictionary['commitment'] = 'Unknown'
         dictionary['url'] = job['absolute_url']
         dictionary['source'] = 'greenhouse'
         dictionary['company'] = job['company_name']
